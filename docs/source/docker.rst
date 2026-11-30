@@ -1,7 +1,12 @@
 Run Docker directly
 =====================
 
-Use the published v1.2.0 image on a Linux Docker host with NVIDIA GPU access for
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Execute the processing pipeline directly in the published Docker image. Mount the MRI, output directory and FreeSurfer license, then choose the contrast and hemisphere.
+
+Use the published v1.2.1 image on a Linux Docker host with NVIDIA GPU access for
 DL and a FreeSurfer license for surface/atlas processing. The image supplies
 the models, FreeSurfer, Convert3D, atlas resources and custom pial tools.
 For managed run records and cancellation, see the Python :doc:`quickstart`.
@@ -22,7 +27,7 @@ available GPU. The output directory must be new; its parent must exist.
    CONTRAST=flash
    HEMI=rh
    GPU=0
-   IMAGE=pulks/docker_purple_mri:v1.2.0
+   IMAGE=pulks/docker_purple_mri:v1.2.1
 
    test -d "$INPUT"
    test -s "$LICENSE"

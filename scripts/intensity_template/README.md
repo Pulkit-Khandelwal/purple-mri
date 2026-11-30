@@ -1,33 +1,24 @@
-## Steps to build an exvivo template:
-Download this folder along with the `binaries` one. The main script is `greedy_build_template.sh`.
+# Population-template construction
 
-### Pre-processing
+Follow the [template guide](https://purple-mri.readthedocs.io/en/latest/template_construction.html)
+for the two-stage segmentation/MRI workflow, manifest format, schedules,
+reslicing order and quality control.
 
-- Make sure all the images and their segmentations are in the same orientation. You can use `orient` option in `c3d` to do that.
-- Binarize and smooth all the segmentations (the 10-label deep learning-based). Using `c3d`:
-  ```
-  c3d segm.nii.gz -thresh 1 inf 1 0 -smooth-fast 0.4mm -o segm_binary_smooth.nii.gz
-  ```
+- `greedy_build_template.sh` and `pybatch.sh`: template driver and scheduler helper.
+- `params_ssd.json`: six-iteration segmentation initialization.
+- `params_ncc.json`: ten-iteration MRI refinement.
+- `initialize_mri.py`: explicit MRI initialization interface with a headerless
+  manifest and the final segmentation-template reference supplied by the user.
+- `warp_and_mri_init_template.sh`: historical dataset-specific blueprint.
 
-### Initial segmentation-based template
-- Use one subject from the population as a reference subject, let's call this `reference_subj`.
-- Based on the parameters in `ssd_params.json`, create an intial template using these bianrized and smoothed segmentations. We call this template `init-segm-template`. A sample `manifest.csv` file is provided which lists the subjects.
-```
-export PATH="/path/to/greedy_binaries/":$PATH
+Run the driver with `-S` first to inspect its schedule. The segmentation example
+finishes at iteration 05; the MRI example finishes at iteration 09. Negative
+schedule endpoints count from the final iteration. The MRI example performs a
+rigid update on the last iteration; read the final reslice command to select
+the effective linear transform when composing stages.
 
-bash greedy_build_template.sh -p params_ssd.json -i manifest_segm.csv -T reference_subj -o template_init_segm
-```
+Requirements: Bash, Greedy, `greedy_template_average`, Convert3D, `jq`, and Python 3.
+The initialization helper uses the Python standard library. Keep paths free of
+spaces and commas for the shell driver and use new output directories.
 
-### MRI-based template
-- Then, warp each subject's MRI to the initial `init-segm-template`. These warped mris are then used to obtain an initial mri template, called `mri_initial_template.nii.gz`. Run:
-```
-warp_and_mri_init_template.sh
-```
-- Based on the parameters in `ncc_params.json`, and the warped mris, we use the `init-mri-template` as a reference to obtain an mri-based intensity template. Create another `manifest_mri_warped.csv` file.
-
-```
-bash greedy_build_template.sh -p params_ncc.json -i manifest_mri_warped.csv -t mri_initial_template.nii.gz -o template_exvivo_mri_template
-```
-
-#### Credits
-The template building script based on the [scripts](https://github.com/pyushkevich/greedy/tree/master/scripts/template) by Paul Yushkevich.
+The driver is based on [Paul Yushkevich's Greedy template scripts](https://github.com/pyushkevich/greedy/tree/master/scripts/template).

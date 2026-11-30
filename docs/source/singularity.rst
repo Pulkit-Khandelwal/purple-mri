@@ -1,7 +1,12 @@
 Singularity / Apptainer
 =========================
 
-The published ``purple_mri_v1.2.0.sif`` supplies the scientific environment,
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Run the same processing stages on a cluster using the published SIF. Bind host paths explicitly and use the GPU allocated to the job for neural-network inference.
+
+The published ``purple_mri_v1.2.1.sif`` supplies the scientific environment,
 trained models, FreeSurfer, Convert3D, atlas resources and surface tools. Run it
 with a compatible Linux AMD64 Singularity or Apptainer runtime, GPU access for
 DL, and a FreeSurfer license for surfaces and atlas processing.
@@ -13,9 +18,9 @@ Use a directory without an existing file of the same name:
 
 .. code-block:: bash
 
-   singularity pull purple_mri_v1.2.0.sif \
-     oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.0
-   sha256sum purple_mri_v1.2.0.sif > purple_mri_v1.2.0.sif.sha256
+   singularity pull purple_mri_v1.2.1.sif \
+     oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.1
+   sha256sum purple_mri_v1.2.1.sif > purple_mri_v1.2.1.sif.sha256
 
 The local checksum records the exact downloaded SIF for your run. It is distinct
 from a Docker image ID or OCI registry digest. Keep it with the image and logs.
@@ -33,7 +38,7 @@ Select a GPU allocated to your job.
    (
    set -euo pipefail
    RUNTIME=singularity
-   SIF=/absolute/path/purple_mri_v1.2.0.sif
+   SIF=/absolute/path/purple_mri_v1.2.1.sif
    INPUT=/absolute/path/inputs
    OUTPUT=/absolute/path/new_results
    LICENSE=/absolute/path/license.txt

@@ -1,6 +1,10 @@
 # purple-mri
 
-**Penn Utilities for Registration and Parcellation of Ex vivo MRI**
+**Penn Utilities for Registration and ParcelLation of postmortem MRI**
+
+open source toolkit for reconstruction, segmentation, parcellation, registration and groupwise analysis for high resolution postmortem imaging
+
+[![purple-mri: segmentation, cortical reconstruction, parcellation, registration and groupwise analysis](docs/source/_static/figure1a/figure_1a.svg)](docs/source/_static/figure1a/figure_1a.svg)
 
 `purple-mri` provides segmentation, cortical surface reconstruction, anatomical
 parcellation, registration, and morphometric analysis of high-resolution
@@ -12,48 +16,7 @@ postmortem human brain MRI.
 [Singularity SIF](https://purple-mri.readthedocs.io/en/latest/singularity.html) ·
 [Release notes](https://purple-mri.readthedocs.io/en/latest/release_notes.html)
 
-## Results across MRI contrasts
-
-Examples from the UPenn postmortem MRI workflows. Select any figure to open its full-resolution PNG.
-
-### MRI and volumetric parcellation
-
-[![MRI and volumetric parcellation](docs/source/_static/examples/01_volume_atlas_comparison.png)](docs/source/_static/examples/01_volume_atlas_comparison.png)
-
-Sagittal MRI and seven cortical atlas overlays for UPenn subject 123019, with CISS, T2w and FLASH in rows. Columns show MRI, DKT, Destrieux, Glasser/HCP-MMP1, Schaefer400 (17 networks), von Economo, Julich and Brainnetome. The display is mirrored; CISS/T2w overlays are smoothed for visualization. Magenta indicates unresolved lookup-table IDs.
-
-### Cortical surface parcellation
-
-[![Cortical surface parcellation](docs/source/_static/examples/02_surface_parcellations_view1.png)](docs/source/_static/examples/02_surface_parcellations_view1.png)
-
-Surface parcellations across CISS, T2w and FLASH. Columns follow the same seven-atlas order as the volumetric comparison.
-
-### Additional surface view
-
-[![Additional surface view](docs/source/_static/examples/03_surface_parcellations_view2.png)](docs/source/_static/examples/03_surface_parcellations_view2.png)
-
-A second surface view of the seven cortical atlases, with CISS, T2w and FLASH in rows.
-
-### Antemortem–postmortem registration
-
-[![Antemortem–postmortem registration](docs/source/_static/examples/04_antemortem_postmortem_registration.png)](docs/source/_static/examples/04_antemortem_postmortem_registration.png)
-
-Within-subject registration of postmortem MRI to antemortem MRI, shown through moments initialization, affine alignment and deformable registration. Orange overlays show the registered postmortem MRI; green and purple contours show GM/background and GM/WM boundaries. The right panel shows the nonlinear deformation field.
-
-## Workflow overview
-
-![purple-mri workflows: segmentation, topology correction, cortical reconstruction, atlas parcellation and morphometry; registration across modalities; and group studies in template space.](docs/source/_static/purple_flowchart_UPDATED.png)
-
-The figure summarizes the broader research workflows. For the adult segmentation
-and surface pipeline, follow the processing instructions below; see
-[other workflows](#documentation-and-other-workflows) for registration, templates,
-and group analysis.
-
-## Software ecosystem
-
-![purple-mri software ecosystem showing interfaces, container and package distribution, ITK-SNAP, documentation, core dependencies, and research applications.](docs/source/_static/purple_ecosystem.png)
-
-## Choose how to run adult processing
+## Choose how to run processing
 
 | Route | Install on the host | Instructions |
 | --- | --- | --- |
@@ -62,7 +25,7 @@ and group analysis.
 | Docker directly | Docker and GPU access for DL | [Direct Docker examples](https://purple-mri.readthedocs.io/en/latest/docker.html) |
 | Singularity / Apptainer | Compatible Linux runtime and GPU access for DL | [SIF download and usage](https://purple-mri.readthedocs.io/en/latest/singularity.html) |
 
-The local Docker routes use **`pulks/docker_purple_mri:v1.2.0`**. The image supplies
+The local Docker routes use **`pulks/docker_purple_mri:v1.2.1`**. The image supplies
 trained models, FreeSurfer, Convert3D, atlas resources and the custom pial binary.
 The Python package supplies the launcher. Use a Linux Docker host with NVIDIA GPU
 support for inference and a FreeSurfer license for surfaces and atlas processing.
@@ -72,7 +35,7 @@ support for inference and a FreeSurfer license for surfaces and atlas processing
 ```bash
 python3 -m venv ~/venvs/purple-mri
 source ~/venvs/purple-mri/bin/activate
-python -m pip install 'purple-mri==1.2.0'
+python -m pip install 'purple-mri==1.2.1'
 purple-mri pull
 purple-mri doctor
 
@@ -87,8 +50,8 @@ purple-mri run exvivo_dl exvivo_surface \
 Use one contrast and hemisphere per batch, with `SUBJECT_0000.nii.gz` inputs.
 Choose `t2w`, `ciss`, `flash` or `t2star`, and the actual `lh` or `rh` hemisphere.
 The full command performs DL segmentation, tissue cleanup and merging, cortical
-reconstruction, Brainnetome annotation correction, atlas projection and seven
-atlas merges. FLASH/T2* adds Task278 to the T2w/CISS model foundation.
+reconstruction, atlas projection and seven atlas merges. The FLASH/T2* route
+adds cortical tissue refinement.
 
 Add `--dry-run` to print the command. `--preflight-only` runs container input/model
 checks; use a separate output directory for its record. See the
@@ -112,7 +75,7 @@ purple-mri run exvivo_flash_gm_wm --contrast flash \
 
 Surface processing uses the complete DL root and its `12_surface_labels` map;
 it also merges the atlases. Use `exvivo_atlas_merge` with `--dl-dir` and
-`--surface-dir` to reuse completed v1.2.0 projections. `exvivo_all` means DL only.
+`--surface-dir` to reuse completed v1.2.1 projections. `exvivo_all` means DL only.
 
 ### Find results
 
@@ -141,8 +104,8 @@ long runs. Check completion markers, reports and anatomical alignment.
 The published Singularity image is available at:
 
 ```bash
-singularity pull purple_mri_v1.2.0.sif \
-  oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.0
+singularity pull purple_mri_v1.2.1.sif \
+  oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.1
 ```
 
 For ITK-SNAP, select **Tools → Distributed Segmentation Service**, connect to
@@ -157,13 +120,13 @@ also documents direct Docker commands using the older project-folder layout.
 The [package README](pkg_src/README.md) covers the Python launcher, and the
 [container build guide](docker/docker_files/README.md) is for maintainers.
 
-The repository also contains workflows beyond the adult container commands:
+The repository also contains workflows beyond the container commands:
 
 | Workflow | Guide or source |
 | --- | --- |
-| Ex vivo to in vivo registration | [Registration](https://purple-mri.readthedocs.io/en/latest/registration.html) |
+| Paired *ex vivo* to *in vivo* or *in situ* registration | [Registration](https://purple-mri.readthedocs.io/en/latest/registration.html) |
 | Population template construction | [Templates](https://purple-mri.readthedocs.io/en/latest/template_construction.html) |
-| ROI-wise, vertex-wise, and deformation-based analyses | [Group analysis](https://purple-mri.readthedocs.io/en/latest/group_analysis.html) |
+| Regional, surface-based and voxel-based group analyses | [Group analysis](https://purple-mri.readthedocs.io/en/latest/group_analysis.html) |
 | Infant reconstruction and M-CRIB-S mapping | [Infant scripts](purple_mri/infant_scripts) |
 | Historical pip native surface launcher | [Legacy guide](https://purple-mri.readthedocs.io/en/latest/legacy.html) |
 | Standalone source surface scripts | [Source workflow distinctions](https://purple-mri.readthedocs.io/en/latest/legacy.html#standalone-repository-scripts) |
@@ -171,8 +134,11 @@ The repository also contains workflows beyond the adult container commands:
 Registration, templates, infant reconstruction and group analysis are separate
 research workflows. Their host dependencies and setup
 are described in their guides; they are not installed by the lightweight CLI.
-The adult container already supplies fsaverage, atlas assets, and the custom
+The container already supplies fsaverage, atlas assets, and the custom
 pial executable, so users do not need the standalone pial container setup.
+
+For implementation paths, including the hemisphere-specific surface preparation,
+see the [source navigation guide](https://purple-mri.readthedocs.io/en/latest/source_navigation.html).
 
 ## Install from source or contribute
 
@@ -207,12 +173,7 @@ https://purple-mri.readthedocs.io/en/latest/
 
 ## Introductory Video
 
-<div align="center">
-  <a href="https://youtu.be/DBdzbIAJBw4">
-    <img src="https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/images/thumbnail.png"
-         style="width:75%;">
-  </a>
-</div>
+[Watch the introductory video](https://youtu.be/DBdzbIAJBw4).
 
 
 ## Citations

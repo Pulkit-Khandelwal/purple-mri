@@ -1,6 +1,6 @@
 """Workflow names from the combined container launcher (not checkpoint assets)."""
 
-DEFAULT_IMAGE = "pulks/docker_purple_mri:v1.2.0"
+DEFAULT_IMAGE = "pulks/docker_purple_mri:v1.2.1"
 CONTRASTS = ("t2w", "ciss", "flash", "t2star")
 MODELS = {
     "exvivo_t2w": (283, "Purple 10-label segmentation"),

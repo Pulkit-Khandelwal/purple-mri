@@ -1,7 +1,12 @@
 Outputs and provenance
 ========================
 
-Paths below are relative to a full v1.2.0 run's output directory. The CLI and the
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Locate the detailed tissue map, reconstruction map, surfaces, cortical atlases and processing records. Use the appropriate lookup table for each representation.
+
+Paths below are relative to a full v1.2.1 run's output directory. The CLI and the
 explicit Docker/Singularity examples use the same ``dl``, ``surface`` and
 ``atlases`` layout. Individual model selections write ``predictions/``.
 

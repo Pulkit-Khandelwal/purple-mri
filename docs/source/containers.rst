@@ -5,30 +5,33 @@ The Python package provides the Docker launcher. Docker and the Singularity SIF
 provide the scientific environment and trained weights. Follow :doc:`quickstart`,
 :doc:`docker` or :doc:`singularity` for your execution route.
 
-Docker v1.2.0
+Docker v1.2.1
 ---------------
 
-The release image is ``pulks/docker_purple_mri:v1.2.0``. Its recorded publication
-identity is:
+The release image is ``pulks/docker_purple_mri:v1.2.1``. Its registry manifest
+was checked on 29 November 2026:
 
 .. code-block:: text
 
-   Registry digest: sha256:c8df848d4649c1c0a8f8a7ccf7911ac5bd5df86442ff0e66eaf5f3dd2ce9558d
-   Local image ID: sha256:fdd1e9eca00da2032aadeba8e0cbbc28bbd44b068e91249bbcf723fd9e102f3a
+   sha256:e39b799b305181f1ae7d0c9de491962b35f25a931b4b9b5bafb61680170818b2
 
 The CLI records the actual immutable image ID, available registry digests and
 input hashes for each run. A compatible digest reference can be selected with
 ``--image``. An image tag is a human-readable reference; archive the resolved
 identity with the analysis.
 
-Singularity v1.2.0
+Singularity v1.2.1
 --------------------
 
 The native-runtime SIF is published at:
 
 .. code-block:: text
 
-   oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.0
+   oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.1
+
+The checked OCI manifest digest is
+``sha256:3061b353c1bb21cc4eec23ad823cc5c8b84db8bf0aae3e20f9dd9e51f075c068``.
+This is the registry artifact identity, not the SIF file's checksum.
 
 Download using the ORAS URI and retain the SIF's SHA-256 alongside the runtime
 version and run log. A SIF checksum, Docker image ID and OCI registry digest

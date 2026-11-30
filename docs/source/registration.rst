@@ -1,211 +1,120 @@
-Registration
-============
+Paired registration
+===================
 
-This is a separate repository research workflow. It is not a stage of
-``purple-mri run`` and needs the host tools listed below. For adult segmentation
-and surfaces in the published Docker image, start with :doc:`quickstart`.
+.. admonition:: What this step does
+   :class: purple-purpose
 
-Overview
---------
+   Align an excised postmortem hemisphere with the same donor's antemortem
+   *in vivo* or postmortem *in situ* scan. Seven anatomical channels guide the
+   alignment despite differences in image contrast and tissue geometry.
 
-This workflow registers a postmortem ex vivo T2w hemisphere to its matched
-antemortem in vivo T1w MRI.
+.. figure:: _static/figure1a/registration.svg
+   :width: 100%
+   :alt: Seven-channel registration with moments, affine and deformable stages.
 
-Registration is driven primarily by label maps (GM and WM-plus masks), and the
-resulting transforms are used to warp ex vivo MRI intensities and segmentations
-into in vivo space.
+   Paired registration from Figure 1a. The white-matter channel includes white
+   matter, amygdala and corpus callosum.
 
-The implementation is provided as a bash script:
+Use `registration_exvivo_invivo_greedy_v3.sh
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/scripts/registration_exvivo_invivo_greedy_v3.sh>`_.
+This separate research module is not a ``purple-mri run`` stage. It replaces
+the older two-channel v2 example for the seven-channel protocol described here.
+Install Bash, Greedy, Convert3D (``c3d``), Python 3, NumPy and NiBabel on the host.
 
-``scripts/registration_exvivo_invivo_greedy_v2.sh``
+Prepare anatomical channels
+---------------------------
 
+Supply two prepared single-hemisphere NIfTI class maps at nominal 1 mm spacing.
+The fixed map represents the matched *in vivo* or *in situ* anatomy; the moving
+map represents the *ex vivo* hemisphere. Both use this exact vocabulary:
 
-Key Ideas
----------
+.. list-table:: Registration classes
+   :header-rows: 1
+   :widths: 15 85
 
-* In vivo segmentations are obtained using SynthSeg on 1 mm-conformed T1w MRI.
-* Ex vivo MRI and topology-corrected ``purple-mri`` segmentations are resampled
-  to 1 mm for compatibility.
-* Labels are harmonized across ex vivo and in vivo data to create a common
-  registration scheme.
-* Registration proceeds in stages using ``greedy``:
+   * - Value
+     - Anatomy
+   * - 0
+     - Background; no registration channel
+   * - 1
+     - Cortical gray matter
+   * - 2
+     - Putamen
+   * - 3
+     - Caudate
+   * - 4
+     - Globus pallidus
+   * - 5
+     - Thalamus
+   * - 6
+     - Combined white matter, amygdala and corpus callosum
+   * - 7
+     - Hippocampus
 
-  1. Moments-based initialization
-  2. Affine registration (12 DOF)
-  3. Deformable registration
+Map source segmentations into these classes before calling the script.
+Raw FreeSurfer ``aseg``, DKT, detailed tissue and reconstruction maps do not
+already satisfy this contract. Retain the anatomical definitions and remapping
+used for each input, including the definition of the hippocampal class.
 
-* Final outputs include ex vivo MRI and segmentations warped into the matched
-  in vivo hemisphere space.
+The maps may have different grids, but their headers must describe valid
+physical coordinates. The driver checks integer values, channel presence and
+geometry. It reports departures from nominal spacing without resampling.
+``--hemi`` records anatomical side; it does not extract, flip or relabel a
+hemisphere. Prepare the appropriate hemisphere upstream.
 
-
-Requirements
-------------
-
-* ``greedy`` binaries available in ``PATH``
-* ``c3d`` (Convert3D)
-* FreeSurfer utilities, including ``mri_label2vol``
-* SynthSeg-derived segmentation of the corresponding in vivo T1w MRI
-* topology-corrected ``purple-mri`` segmentation of the ex vivo MRI
-
-
-Inputs
-------
-
-You will need directories containing:
-
-* ex vivo T2w MRI volumes;
-* topology-corrected ex vivo ``purple-mri`` segmentations;
-* in vivo T1w MRI volumes that have been QCed and resampled/conformed to 1 mm;
-* in vivo SynthSeg segmentations derived from the 1 mm T1w MRI.
-
-The current script expects subject naming conventions consistent with the
-dataset for which it was developed and uses a ``subjects=(...)`` list to define
-which cases to process.
-
-
-Processing Steps
-----------------
-
-1. Clean the ex vivo segmentation
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-For each label in the ex vivo segmentation, the script retains the primary
-connected component to remove small spurious islands and then merges the labels
-back into a cleaned segmentation.
-
-
-2. Resample ex vivo MRI and segmentation to 1 mm
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The ex vivo MRI is resampled to 1 mm isotropic resolution, and the segmentation
-is resampled into the MRI grid using FreeSurfer ``mri_label2vol`` with
-header-based alignment.
-
-
-3. Harmonize in vivo SynthSeg labels
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-SynthSeg labels are retained and remapped into a simplified hemisphere-specific
-label scheme.
-
-The mapping differs for right and left hemispheres. The current script
-determines the hemisphere from the available ex vivo files.
-
-
-4. Harmonize ex vivo labels
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The ex vivo ``purple-mri`` segmentation is remapped to match the simplified
-in vivo label scheme used for registration.
-
-
-5. Build GM and WM-plus masks
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Two masks are constructed for robust registration:
-
-* a GM mask;
-* a WM-plus mask combining white matter and selected deep structures.
-
-These masks are generated for both the ex vivo and in vivo images after the
-in vivo hemisphere volume is prepared.
-
-
-6. Run greedy registration
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The script performs:
-
-* moments-based initialization;
-* 12-DOF affine registration initialized from the moments transform;
-* deformable registration initialized from the affine transform.
-
-Registration uses the corresponding GM and WM-plus masks as paired inputs.
-
-
-7. Warp ex vivo MRI and segmentation into in vivo space
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Using the estimated transforms, the script produces:
-
-* ex vivo MRI warped to in vivo space using intensity interpolation;
-* ex vivo segmentation warped to in vivo space using label interpolation.
-
-
-How to Run
+Run a pair
 ----------
 
-.. note::
+From the repository root, edit paths and select the appropriate setting:
 
-   The current registration script is dataset-oriented rather than a general
-   command-line interface. Paths, subject identifiers, and filename patterns
-   should be reviewed and adapted to the dataset before execution.
+.. code-block:: bash
 
-1. Open:
+   bash scripts/registration_exvivo_invivo_greedy_v3.sh \
+     --cohort upenn --hemi lh \
+     --fixed-labels /absolute/inputs/in_vivo_classes.nii.gz \
+     --moving-labels /absolute/inputs/ex_vivo_classes.nii.gz \
+     --moving-mri /absolute/inputs/ex_vivo_mri.nii.gz \
+     --out-dir /absolute/results/new_registration --threads 8
 
-   ``scripts/registration_exvivo_invivo_greedy_v2.sh``
+Use ``--cohort umc`` for the NABCA *ex vivo* to *in situ* setting and choose
+the actual side. The output directory must not already exist. Add ``--dry-run``
+to validate the inputs and print the planned commands without execution.
+The optional MRI must already share the moving map's physical coordinates;
+it is resliced after registration and does not drive optimization.
 
-2. Set the paths at the top of the script:
+The documented UPenn exception permits ``--omit-hippocampus`` only when moving
+class 7 is absent, fixed class 7 is present, and classes 1 to 6 are nonempty in
+both maps. Other missing channels are not silently omitted.
 
-   * ``exvivo_mri_dir``
-   * ``exvivo_segm_dir``
-   * ``exvivo_segm_cleaned_dir``
-   * ``invivo_dir_mri``
-   * ``invivo_dir_segm``
-   * ``work_dir``
+Optimization and outputs
+------------------------
 
-3. Set the subject list:
+The driver creates binary class channels with equal default weights, then uses:
 
-   .. code-block:: bash
+* moments initialization with NCC, radius ``2x2x2``;
+* 12-DOF affine registration with NCC and ``100x50x10`` iterations;
+* stationary-velocity deformable registration with SSD, ``100x50x20`` iterations
+  and smoothing parameters ``8.0mm 1.0mm``.
 
-      subjects=(INDD_XXXXXX_count_1_acq_... INDD_YYYYYY_count_2_acq_...)
+The output includes ``registration_channels/``, ``moments.mat``, ``affine.mat``,
+``warp.nii.gz``, ``moving_labels_in_fixed.nii.gz``, and, when requested,
+``moving_mri_in_fixed.nii.gz``. Commands, input checks and execution details are
+recorded in ``commands.sh``, ``run.json`` and ``run.log``.
 
-4. Run:
+Labels use ``LABEL 0.2vox`` interpolation; MRI uses linear interpolation.
+The reslicing chain is ``warp.nii.gz affine.mat`` on the fixed reference grid.
+Additional cortical parcels can be propagated separately with the same chain
+and label interpolation. DKT parcels are downstream evaluation regions, not
+additional registration channels.
 
-   .. code-block:: bash
+Quality control
+---------------
 
-      bash scripts/registration_exvivo_invivo_greedy_v2.sh
+Check donor pairing, anatomical side and each prepared channel before running.
+Inspect the final MRI and class overlays at cortical boundaries, deep nuclei,
+MTL structures, cut margins and regions of marked deformation. Execution success
+and a ``SUCCESS.txt`` marker do not establish anatomical accuracy.
 
-
-Outputs
--------
-
-Per subject, the script typically writes:
-
-* cleaned ex vivo segmentation after connected-component filtering;
-* 1 mm-resampled ex vivo MRI and segmentation;
-* simplified in vivo hemisphere segmentation;
-* ``greedy`` transforms:
-
-  * ``moments.mat``
-  * ``affine.mat``
-  * ``warp.nii.gz``
-
-* warped ex vivo products in in vivo space:
-
-  * ex vivo MRI registered using moments, affine, and deformable transforms;
-  * ex vivo segmentation registered using moments, affine, and deformable
-    transforms.
-
-
-Notes
------
-
-* The current script is tailored to a particular file naming convention and
-  directory layout. Review the script and modify paths and filename patterns
-  for your dataset.
-* The workflow assumes that SynthSeg is run in 1 mm space for the in vivo T1w
-  MRI.
-* Label mappings differ between hemispheres; the current script handles right
-  and left hemispheres according to the available ex vivo files.
-
-
-Next Step
----------
-
-Proceed to:
-
-:doc:`group_analysis`
-
-for ROI-wise and/or voxel- or vertex-wise statistical analyses once subjects
-have been aligned.
+For group analyses across donors, continue with :doc:`template_construction`
+and :doc:`group_analysis`; within-donor registration and population alignment
+serve different purposes.

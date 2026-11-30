@@ -1,5 +1,10 @@
-Adult segmentation and tissue merging
+segmentation and tissue merging
 =======================================
+
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Predict tissue anatomy, correct buried-sulcus errors and combine detailed MTL/amygdala and subcortical structures. The detailed merge is also collapsed into the map used for cortical reconstruction.
 
 Run the complete DL route with an explicit acquisition contrast:
 
@@ -8,13 +13,23 @@ Run the complete DL route with an explicit acquisition contrast:
    purple-mri run exvivo_dl --contrast flash \
      --input /absolute/path/inputs --output /absolute/path/new_results
 
+A **task** is the nnU-Net identifier for a trained model and its dataset/input
+conventions. Task numbers select model weights; they are not processing job
+numbers or anatomical IDs.
+
+.. figure:: _static/figure1a/tissue.svg
+   :width: 70%
+   :alt: MRI to anatomical tissue segmentation.
+
+   Tissue prediction from Figure 1a.
+
 The workflow retains intermediate predictions and performs these steps:
 
 1. Task283 predicts the baseline Purple tissue labels.
 2. Component cleanup prepares those labels for topology correction.
 3. The cleaned labels are remapped into the Task279 input convention.
-4. Task279 predicts the post-hoc topology labels.
-5. The topology correction creates ``05_purple_corrected``.
+4. Task279 predicts buried-sulcus regions for voxel-based correction.
+5. The buried-sulcus correction creates ``05_purple_corrected``.
 6. Task269 predicts detailed MTL/amygdala labels and Task2732 predicts subcortical
    structures from the MRI.
 7. FLASH/T2* additionally runs Task278 for GM/WM and buried-sulcus refinement.
@@ -41,3 +56,5 @@ Review the change masks and reports together with the MRI.
 For a Task278 prediction alone, use ``exvivo_flash_gm_wm --contrast flash``.
 For the complete tissue result and reconstruction map, use ``exvivo_dl``.
 See :doc:`outputs`, :doc:`posthoc_correction` and :doc:`qc`.
+
+Source: `container dispatcher <https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/docker/docker_files/commands_nnunet_inference.sh>`_ and :doc:`source_navigation`.

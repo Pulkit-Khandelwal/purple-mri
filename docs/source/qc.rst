@@ -1,6 +1,11 @@
 Quality control
 =======================
 
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Review anatomical correspondence at each stage, from MRI and tissue predictions to cortical boundaries, parcellations and measurements.
+
 For each new acquisition or specimen, inspect the MRI and outputs together in
 an image viewer. Review cortex, deep gray nuclei, MTL boundaries, ventricular
 labels, cut surfaces, and damaged or missing tissue. Verify left/right identity

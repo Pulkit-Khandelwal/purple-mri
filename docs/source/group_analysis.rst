@@ -1,251 +1,114 @@
-Group Analysis
-==============
+Groupwise anatomical analysis
+=============================
 
-This is a separate repository research workflow. It is not a stage of
-``purple-mri run`` and needs the host tools listed below. For adult segmentation
-and surfaces in the published Docker image, start with :doc:`quickstart`.
+.. admonition:: What this step does
+   :class: purple-purpose
 
-Overview
---------
+   Relate anatomical measurements across donors to pathology or other variables.
+   Regional summaries, common-surface measurements and template-space volumes
+   support complementary analyses at different spatial scales.
 
-``purple-mri`` supports statistical analysis at multiple spatial scales:
+.. figure:: _static/figure1a/group_analysis.svg
+   :width: 100%
+   :alt: Native measurements and a donor design table enter models in common surface or volumetric coordinates.
 
-1. Vertex-wise cortical analysis (surface-based)
-2. Voxel-based / deformation-based morphometry (DBM)
-3. ROI-wise regional analysis
+   Surface- and voxel-based group analysis from Figure 1a.
 
-Vertex-wise surface analysis and deformation-based morphometry require subjects
-to be mapped into a common coordinate system such as ``fsaverage`` or a
-population-specific volumetric template.
+These are separate research workflows under
+`glm/ <https://github.com/Pulkit-Khandelwal/purple-mri/tree/main/glm>`_.
+They contain dataset-specific paths, subject lists and statistical settings;
+edit those before execution. They are not stages of ``purple-mri run``.
 
-ROI-wise analyses can instead be performed from standardized regional
-measurements extracted in subject space.
+Regional analysis
+-----------------
 
+Extract atlas-defined thickness, area, cortical volumes or subcortical volumes
+from the native outputs. Assemble one consistent subject-by-region table and
+join it to the biological measurements. Regional analyses do not require
+resampling each subject into a common voxel grid if anatomical definitions are
+consistent. The repository's `regional statistics example
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/glm/get_roi_statistics.sh>`_
+illustrates extraction; model fitting and covariates depend on the study.
 
-Vertex-Wise GLM
----------------
+Possible analyses include partial correlations, multiple regression and
+mixed-effects models, with a prespecified multiple-comparison procedure.
 
-Cortical thickness and related surface measurements, including thickness,
-curvature, and area, can be analyzed in ``fsaverage`` space using vertex-wise
-generalized linear modeling (GLM).
+Surface-based analysis
+----------------------
 
-A typical model is:
+Map cortical measurements to *fsaverage* using the registered spheres. Review
+hemisphere correspondence, medial-wall exclusion and the smoothing kernel.
+When combining left and right hemispheres, use an explicit cross-hemisphere
+correspondence rather than renaming files.
+
+The reference sequence, after editing paths and settings, is:
+
+.. code-block:: bash
+
+   bash glm/warp_to_template_space.sh
+   python glm/prepare_vtk_files_for_glm.py
+   bash glm/glm.sh
+
+`warp_to_template_space.sh
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/glm/warp_to_template_space.sh>`_
+resamples measurements and writes VTK data in common surface coordinates.
+`prepare_vtk_files_for_glm.py
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/glm/prepare_vtk_files_for_glm.py>`_
+converts point arrays to cell arrays and replaces zero thickness with NaN in
+its example preparation. Match that convention to the mesh model; a cell array
+is not a vertex array. Verify how missing measurements are handled.
+
+Build the design matrix and contrasts in exactly the same subject order as the
+merged measurement arrays. A typical general linear model is:
 
 .. code-block:: text
 
-   cortical thickness ~ pathology + covariates
-
-Pathology variables may include, for example:
-
-* amyloid-beta burden;
-* Braak stage;
-* CERAD score;
-* regional neuronal loss;
-* tau pathology;
-* other regional or global neuropathological measurements.
-
-Covariates may include:
-
-* age at death;
-* sex;
-* postmortem interval (PMI);
-* other study-specific biological or technical variables.
-
-Scripts are located in:
-
-``glm/``
-
-
-Implementation Note
-~~~~~~~~~~~~~~~~~~~
-
-.. note::
-
-   The scripts in ``glm/`` are reference implementations and currently contain
-   dataset-specific paths, subject lists, smoothing parameters, and statistical
-   contrasts. Review and modify these settings for your dataset before running
-   the analysis.
-
-
-Step 1 - Warp to fsaverage
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Warp subject-native measurements such as cortical thickness, curvature, and
-surface area to ``fsaverage`` space.
-
-.. code-block:: bash
-
-   bash warp_to_template_space.sh
-
-This produces surface data in the common template space for downstream
-analysis.
-
-
-Step 2 - Prepare VTK files
-~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Prepare VTK files for GLM compatibility:
-
-.. code-block:: bash
-
-   python prepare_vtk_files_for_glm.py
-
-This step:
-
-* ensures a consistent VTK representation;
-* handles invalid vertices;
-* standardizes the surface data used for statistical modeling.
-
-
-Step 3 - Prepare the design matrix and contrasts
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Define:
-
-* ``sample_design_matrix.txt``
-* ``contrast.txt``
-
-These encode:
-
-* the biological or pathology variable of interest;
-* covariates;
-* the desired statistical contrast.
-
-Customize these files according to the study hypothesis.
-
-
-Step 4 - Run the vertex-wise GLM
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The workflow uses:
-
-* ``mesh_merge_arrays``
-* ``meshglm``
-
-Run:
-
-.. code-block:: bash
-
-   bash glm.sh
-
-This performs vertex-wise GLM across the subjects defined in the analysis.
-
-
-Outputs
-~~~~~~~
-
-Example outputs include:
-
-* ``all_hemis.glm_merged_5mm_pial.vtk``
-* ``all_hemis.glm_output_for_ABETA_5mm_pial.vtk``
-* ``all_hemis.edges.glm_output_for_ABETA_5mm_pial.vtk``
-
-Depending on the analysis configuration, these files can contain statistical
-quantities such as:
-
-* beta coefficients;
-* T-statistics;
-* P-values;
-* cluster or edge information.
-
-
-Visualization
-~~~~~~~~~~~~~
-
-Output VTK files can be loaded into ParaView to visualize spatial patterns and
-statistical results on the cortical surface.
-
-
-Deformation-Based Morphometry
------------------------------
-
-Deformation-based morphometry is performed in a common volumetric template
-space using subject-to-template deformation fields.
-
-A typical workflow is:
-
-1. Register all subjects to the population template.
-2. Compute Jacobian determinant maps from the deformation fields.
-3. Perform voxel-wise statistical modeling on the Jacobian maps.
-
-The statistical model can incorporate pathology variables and relevant
-covariates in the same general manner as the surface-based analysis.
-
-See:
-
-:doc:`template_construction`
-
-for construction of the population-specific ex vivo MRI template.
-
-
-ROI-Wise Analysis
------------------
-
-Region-of-interest analyses can be performed using:
-
-* atlas-based regional volumes;
-* regional cortical thickness averages;
-* cortical surface-area measures;
-* subcortical volumetry;
-* other regionally summarized imaging measurements.
-
-A typical workflow is:
-
-1. Extract regional measurements.
-2. Assemble a subject-by-region analysis table.
-3. Fit the appropriate statistical model in Python or another statistical
-   environment.
-
-Depending on the scientific question, analyses may include:
-
-* correlations and partial correlations;
-* multiple regression;
-* mixed-effects models;
-* multiple-comparison correction such as false discovery rate (FDR)
-  procedures.
-
-ROI-wise analyses do not inherently require all subjects to be resampled into
-a common image grid, provided that regional measurements have been extracted
-using a consistent anatomical definition.
-
-
-Scientific Rationale
---------------------
-
-High-resolution ex vivo MRI provides localized morphometric measurements that
-can be related directly to regional neuropathology at spatial resolutions that
-are difficult to achieve with conventional in vivo MRI.
-
-By integrating:
-
-* surface-based cortical morphometry;
-* deformation-based morphometry;
-* atlas-derived volumetry;
-
-with neuropathological and other biological measurements, ``purple-mri``
-supports investigation of spatially specific structure-pathology
-relationships.
-
-
-Dependencies
-------------
-
-The surface GLM workflow uses:
-
-* FreeSurfer
-* ``meshglm``
-* ``mesh_merge_arrays``
-* Python
-* NumPy
-* SciPy
-* pandas
-* VTK
-* PyTorch
-* PyMeshLab
-* PyKeOps
-* GeomLoss
-* Plotly
-* ParaView for visualization
-
-Additional statistical packages may be required for study-specific ROI-wise or
-voxel-wise analyses.
+   cortical thickness ~ pathology + age + sex + imaging_interval
+
+Choose pathology measures and covariates for the study, such as p-tau burden,
+neuronal loss, postmortem interval or antemortem scan interval. The supplied
+`glm.sh <https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/glm/glm.sh>`_
+uses ``mesh_merge_arrays`` and ``meshglm`` with example settings including
+5 mm smoothing and 1,000 permutations. These defaults are not a statement of
+the manuscript's final inference settings. Set the actual model, contrasts,
+permutations and correction method before analysis.
+
+The surface example writes merged measurement VTKs and statistical VTKs, such
+as ``all_hemis.glm_merged_5mm_pial.vtk`` and
+``all_hemis.glm_output_for_ABETA_5mm_pial.vtk``. Inspect the output array names
+and inference settings before interpreting coefficients, t statistics or
+corrected probabilities. ParaView can display these maps.
+
+Voxel-based cortical-thickness analysis
+---------------------------------------
+
+Use the transformations described in :doc:`template_construction` to map each
+donor's continuous thickness estimates into the study-specific volumetric grid.
+Analyze the thickness values within a common mask using the study's design,
+covariates, smoothing and multiple-comparison procedure. Preserve millimeter
+units. Volumetric slices and cortical renderings can show the same voxel-based
+statistical map; a surface rendering alone does not make an analysis surface-based.
+
+Deformation-based morphometry is a different outcome
+----------------------------------------------------
+
+Deformation-based morphometry analyzes deformation-derived quantities, such as
+Jacobian determinants. The separate `glm_dbm.sh example
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/glm/glm_dbm.sh>`_
+multiplies a warped gray-matter measure by a Jacobian map and uses FSL
+``randomise``. That modulated tissue outcome is distinct from cortical thickness
+and is not a substitute for the paper's voxel-based thickness analysis.
+
+Dependencies and quality control
+--------------------------------
+
+The surface examples use FreeSurfer, ``mesh_merge_arrays``, ``meshglm`` and Python.
+The supplied VTK preparation script imports NumPy, SciPy, pandas, VTK, PyTorch,
+PyMeshLab, PyKeOps, GeomLoss and Plotly; install its actual requirements if using
+that script. The separate modulation example additionally needs Greedy,
+Convert3D and FSL. Inspect binary compatibility on the processing host.
+
+Before inference, check subject ordering, exclusion masks, missing values,
+hemisphere correspondence, units, model rank and contrast definitions.
+Keep regional tables, design/contrast files, commands and corrected statistical
+maps together. :doc:`qc` covers the anatomical checks that precede these analyses.
