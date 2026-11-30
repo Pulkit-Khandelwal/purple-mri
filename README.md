@@ -2,9 +2,13 @@
 
 **Penn Utilities for Registration and ParcelLation of Ex vivo MRI**
 
-open source toolkit for reconstruction, segmentation, parcellation, registration and groupwise analysis for high resolution postmortem imaging
+Open source toolkit for reconstruction, segmentation, parcellation, registration and groupwise analysis for high resolution postmortem imaging
 
-[![purple-mri: segmentation, cortical reconstruction, parcellation, registration and groupwise analysis](docs/source/_static/figure1a/figure_1a.svg)](docs/source/_static/figure1a/figure_1a.svg)
+<p align="center">
+  <a href="docs/source/_static/figure1a/figure_1a.svg">
+    <img src="docs/source/_static/figure1a/figure_1a.svg" width="100%" alt="purple-mri: segmentation, cortical reconstruction, parcellation, registration and groupwise analysis">
+  </a>
+</p>
 
 `purple-mri` provides segmentation, cortical surface reconstruction, anatomical
 parcellation, registration, and morphometric analysis of high-resolution
@@ -173,7 +177,13 @@ https://purple-mri.readthedocs.io/en/latest/
 
 ## Introductory Video
 
-[Watch the introductory video](https://youtu.be/DBdzbIAJBw4).
+<p align="center">
+  <a href="https://youtu.be/DBdzbIAJBw4">
+    <img src="images/thumbnail.png" width="100%" alt="Watch the purple-mri introductory video on YouTube">
+  </a>
+</p>
+
+[Watch the introductory video on YouTube](https://youtu.be/DBdzbIAJBw4).
 
 
 ## Citations
