@@ -12,7 +12,7 @@ Command reference
 
 ``python -m purple_mri`` exposes the same interface. Use each subcommand's
 ``--help`` for its installed version. The default Docker image is
-``pulks/docker_purple_mri:v1.2.0``.
+``pulks/docker_purple_mri:v1.2.1``.
 
 Run options
 -------------

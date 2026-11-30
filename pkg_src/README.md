@@ -1,6 +1,6 @@
 # purple-mri Python package
 
-Penn Utilities for Registration and Parcellation of Ex vivo MRI.
+Penn Utilities for Registration and ParcelLation of postmortem MRI.
 
 The lightweight Python CLI runs the Purple Docker pipeline. The container supplies
 trained models, FreeSurfer, Convert3D, atlas resources and the custom pial binary.
@@ -16,7 +16,7 @@ and a FreeSurfer license for surface and atlas processing.
 ```bash
 python3 -m venv ~/venvs/purple-mri
 source ~/venvs/purple-mri/bin/activate
-python -m pip install 'purple-mri==1.2.0'
+python -m pip install 'purple-mri==1.2.1'
 purple-mri --version
 purple-mri pull
 purple-mri doctor
@@ -25,10 +25,10 @@ purple-mri doctor
 A downloaded release wheel can also be installed offline:
 
 ```bash
-python -m pip install --no-index --no-deps ./purple_mri-1.2.0-py3-none-any.whl
+python -m pip install --no-index --no-deps ./purple_mri-1.2.1-py3-none-any.whl
 ```
 
-The default image is `pulks/docker_purple_mri:v1.2.0`. Each run resolves it to an
+The default image is `pulks/docker_purple_mri:v1.2.1`. Each run resolves it to an
 immutable local image ID, which is recorded with registry digests and input
 checksums in `purple_run.json`. `--image` selects another compatible image;
 `--pull` explicitly refreshes it. `doctor` checks Docker access and image metadata.
@@ -51,8 +51,11 @@ purple-mri run exvivo_dl exvivo_surface \
 
 Choose `t2w`, `ciss`, `flash` or `t2star`. T2* uses the FLASH route. This command
 runs the DL tissue merge, creates the reconstruction label map, reconstructs the
-selected hemisphere, corrects Brainnetome annotation assignments, projects atlas
+selected hemisphere, projects atlas
 labels and merges seven atlases with the detailed tissue labels.
+
+A **task** is an nnU-Net model/dataset identifier used to select trained weights
+and their input/output conventions. It is not a user job number.
 
 | Contrast | DL route |
 | --- | --- |
@@ -61,8 +64,7 @@ labels and merges seven atlases with the detailed tissue labels.
 
 The container applies MTL rim correction to the detailed tissue merge for all four
 contrasts. The FLASH route removes disconnected GM components before surface-label
-creation and atlas assignment. For either hemisphere, Brainnetome correction uses
-nearby valid assignments inside the selected cortex before projection. Atlas
+creation and atlas assignment. Atlas
 merging assigns residual generic cortical GM to cortical parcels while preserving
 WM, MTL and subcortical labels. These algorithms run in Docker; the Python launcher
 passes the contrast, hemisphere and processing options to that implementation.
@@ -115,7 +117,7 @@ purple-mri run exvivo_multi_sequence_subcortical \
 Task278 alone produces its three-label prediction; use `exvivo_dl` for the complete
 FLASH tissue merge. The single-model subcortical option selects Task2732.
 
-## Reuse completed v1.2.0 results
+## Reuse completed v1.2.1 results
 
 Surface processing uses the **complete DL root**, including `11_final_merged` and
 `12_surface_labels`. It also performs the final atlas merges:
@@ -172,10 +174,10 @@ Use tmux or a scheduler for long runs; detach from tmux with Ctrl+B, then D.
 
 ## Upgrade from 1.1.0
 
-| 1.1.0 usage | 1.2.0 usage |
+| 1.1.0 usage | 1.2.1 usage |
 | --- | --- |
 | Pipeline without contrast | Add `--contrast t2w`, `ciss`, `flash` or `t2star` |
-| `--segmentation .../05_purple_corrected` | Use `--dl-dir` with the complete v1.2.0 DL root |
+| `--segmentation .../05_purple_corrected` | Use `--dl-dir` with the complete v1.2.1 DL root |
 | `OUTPUT/exvivo_dl`, `OUTPUT/exvivo_surface` | `OUTPUT/dl`, `OUTPUT/surface`, `OUTPUT/atlases` |
 | New output per attempt | New output initially; explicit matching `--resume` for later attempts |
 
@@ -184,7 +186,7 @@ Use tmux or a scheduler for long runs; detach from tmux with Ctrl+B, then D.
 The seven-positional-argument RH-only native launcher remains available:
 
 ```bash
-python -m pip install 'purple-mri[legacy]==1.2.0'
+python -m pip install 'purple-mri[legacy]==1.2.1'
 purple-mri legacy-surface \
   /path/to/freesurfer /path/to/output /path/to/mri /path/to/segmentation \
   /path/to/atlases 20 /path/to/autodet.gw.stats.binary.dat
@@ -206,4 +208,4 @@ python -m twine check --strict dist/*
 Root and `pkg_src/` builds use the same package source and metadata. CLI tests check
 routing, paths, lifecycle and resume behavior; anatomical QC uses the output MRI,
 label maps, surfaces and reports. Singularity is distributed separately at
-`oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.0`.
+`oras://registry-1.docker.io/pulks/singularity_purple_mri:v1.2.1`.

@@ -10,3 +10,7 @@
 @media (max-width: 420px) {
   .purple-institutions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.rst-content .purple-purpose { background: #fff; border: 1px solid #d5c8e2; border-radius: 8px; box-shadow: none; }
+.rst-content .purple-purpose .admonition-title { background: #f4eff9; color: #4c2b77; }
+.rst-content figure img, .rst-content .figure img { max-width: 100%; height: auto; background: white; }

@@ -1,6 +1,11 @@
 Inputs, contrast and hemisphere
 =================================
 
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Prepare single-channel hemisphere MRIs with correct physical geometry and consistent naming. Choose the contrast and anatomical side explicitly.
+
 Prepare 3-D single-channel NIfTI MRI with a filename such as
 ``SUBJECT_0000.nii.gz``. Every top-level ``*.nii.gz`` in the input folder must
 follow that convention and be nonempty. Subject identifiers start with a letter
@@ -27,7 +32,7 @@ commands accept these same contrast/hemisphere flags.
 Reusing DL results
 --------------------
 
-For a standalone surface run, pass ``--dl-dir`` pointing to the complete v1.2.0
+For a standalone surface run, pass ``--dl-dir`` pointing to the complete v1.2.1
 DL root, including ``11_final_merged``, ``12_surface_labels`` and reports.
 MRI and labels must agree in subject identity, shape and spatial geometry.
 The container uses ``12_surface_labels/SUBJECT.nii.gz`` for reconstruction.

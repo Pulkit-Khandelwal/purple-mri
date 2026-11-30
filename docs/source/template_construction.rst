@@ -1,154 +1,146 @@
-Template Construction
-=====================
+Population-template construction
+================================
 
-This is a separate repository research workflow. It is not a stage of
-``purple-mri run`` and needs the host tools listed below. For adult segmentation
-and surfaces in the published Docker image, start with :doc:`quickstart`.
+.. admonition:: What this step does
+   :class: purple-purpose
 
-Overview
---------
+   Bring multiple specimens into a common volumetric coordinate system.
+   Segmentation-derived images initialize correspondence; aligned MRIs are
+   averaged and iteratively refined into a population MRI template.
 
-``purple-mri`` supports construction of a population-specific ex vivo intensity
-template using iterative deformable registration.
+.. figure:: _static/figure1a/template.svg
+   :width: 70%
+   :alt: Specimen MRIs aligned to a population MRI template.
 
-Template construction proceeds in two stages:
+   The volumetric branch of Figure 1a.
 
-1. Segmentation-based initialization
-2. MRI intensity-based refinement
+This is a separate research workflow under
+`scripts/intensity_template
+<https://github.com/Pulkit-Khandelwal/purple-mri/tree/main/scripts/intensity_template>`_,
+not an additional ``purple-mri run`` stage. It requires Bash, Greedy,
+``greedy_template_average``, Convert3D, ``jq`` and Python 3. Keep
+``greedy_build_template.sh`` and ``pybatch.sh`` together.
 
-The required scripts are included in:
+Prepare inputs and manifests
+----------------------------
 
-``scripts/intensity_template``
+Select specimens after checking image quality, coverage and tissue integrity.
+Each MRI and its segmentation must share physical coordinates. Use consistent
+anatomical orientation. When pooling hemispheres, apply and record an explicit
+reflection/correspondence transform where needed; changing an orientation label
+alone does not reflect anatomy.
 
-The main driver script is:
-
-``greedy_build_template.sh``
-
-
-Prerequisites
--------------
-
-The template-building workflow requires:
-
-* ``greedy``
-* ``greedy_template_average``
-* ``jq``
-* ``c3d``
-* the scripts in ``scripts/intensity_template``
-
-Ensure that the required binaries are available in ``PATH``:
+The public example uses smoothed binary foreground from the reconstruction map:
 
 .. code-block:: bash
 
-   export PATH="/path/to/greedy_binaries/":$PATH
+   c3d case001_surface_labels.nii.gz \
+     -thresh 1 inf 1 0 -smooth-fast 0.4mm \
+     -o case001_template_input.nii.gz
 
+Create ``manifest_segm.csv`` without a header:
 
-Pre-processing
---------------
+.. code-block:: text
 
-Before template construction:
+   case001,/absolute/template_inputs/case001_template_input.nii.gz
+   case002,/absolute/template_inputs/case002_template_input.nii.gz
 
-1. Ensure that all images and corresponding segmentations are in the same
-   orientation. ``c3d`` can be used for reorientation when needed.
+Use unique case IDs and absolute paths without spaces or commas for the shell
+driver. Configurations with masks enabled require a third mask-path column;
+the supplied examples disable masks. Keep study-specific tissue representations
+and parameters when reproducing an existing template.
 
-2. Binarize and smooth the topology-corrected ``purple-mri`` segmentations:
+Stage 1: segmentation initialization
+------------------------------------
 
-   .. code-block:: bash
-
-      c3d segm.nii.gz \
-        -thresh 1 inf 1 0 \
-        -smooth-fast 0.4mm \
-        -o segm_binary_smooth.nii.gz
-
-This produces smoothed binary masks used for robust initial alignment.
-
-
-Stage 1 - Segmentation-Based Initial Template
----------------------------------------------
-
-Select one subject as a reference subject (``reference_subj``).
-
-Using parameters defined in ``params_ssd.json``, build an initial
-segmentation-based template:
+From the repository root, print and review the schedule first:
 
 .. code-block:: bash
 
-   bash greedy_build_template.sh \
-     -p params_ssd.json \
-     -i manifest_segm.csv \
-     -T reference_subj \
-     -o template_init_segm
+   DRIVER=scripts/intensity_template/greedy_build_template.sh
+   bash "$DRIVER" -p scripts/intensity_template/params_ssd.json \
+     -i manifest_segm.csv -T case001 \
+     -o /absolute/results/new_template_segm -S
 
-Where:
+Remove ``-S`` to execute. ``-T`` selects a manifest subject; ``-t`` instead
+selects an existing reference image. The SSD example has six outer iterations,
+numbered 0 to 5. Rigid and affine stages run at iterations 0 to 2; deformable
+registration and averaging run at iterations 1 to 5. Linear optimization uses
+``100x100x40x0``; deformable optimization uses ``200x100x50x10`` with smoothing
+``1.2mm 0.1mm``. The final example image is
+``greedy_template_iter_05_image.nii.gz``.
 
-* ``manifest_segm.csv`` lists all subjects and paths to smoothed binary
-  segmentations;
-* ``template_init_segm`` is the output directory;
-* SSD (sum of squared differences) is used as the similarity metric.
+Stage 2: MRI initialization and refinement
+------------------------------------------
 
-This produces the segmentation-based initialization used for the intensity
-template.
-
-
-Stage 2 - MRI-Based Intensity Template
---------------------------------------
-
-Step 1 - Warp each subject MRI to the segmentation-based template
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Run:
+Create a second headerless manifest, ``manifest_mri.csv``, with the same case IDs
+and the corresponding native MRI paths. The initialization helper reslices those
+MRIs with the completed segmentation-stage warp and affine transform, averages
+the images and writes a manifest for the MRI stage:
 
 .. code-block:: bash
 
-   bash warp_and_mri_init_template.sh
+   python scripts/intensity_template/initialize_mri.py \
+     --manifest manifest_mri.csv \
+     --segmentation-dir /absolute/results/new_template_segm \
+     --reference /absolute/results/new_template_segm/greedy_template_iter_05_image.nii.gz \
+     --output /absolute/results/new_mri_initialization
 
-This generates MRI volumes initialized in the common template space.
+   bash "$DRIVER" -p scripts/intensity_template/params_ncc.json \
+     -i /absolute/results/new_mri_initialization/manifest_mri_warped.csv \
+     -t /absolute/results/new_mri_initialization/mri_initial_template.nii.gz \
+     -o /absolute/results/new_template_mri
 
+The helper requires a new output directory and the supplied segmentation
+schedule, whose final linear transform is the affine matrix. Its averaging
+options, ``-U 1 -N 0 .98 0 1``, normalize MRI intensities for template building.
+The older ``warp_and_mri_init_template.sh`` remains a dataset-specific blueprint;
+the explicit helper avoids its hard-coded paths and iteration reference.
 
-Step 2 - Build an initial MRI template
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+MRI refinement uses NCC with radius ``2x2x2``, ten outer iterations, linear
+schedule ``100x100x40x0`` and deformable schedule ``200x100x50x10``. In the supplied
+JSON, affine runs at iterations 0 to 1, deformation at 0 to 9, averaging at 1
+to 9, and rigid registration at iteration 9. Negative endpoints count from the
+end: ``[-1,-1]`` selects the last iteration, rather than disabling a stage.
+The final example image is ``greedy_template_iter_09_image.nii.gz``.
 
-The initialized MRIs are averaged to create:
+Map native measurements into the final template
+-----------------------------------------------
 
-``mri_initial_template.nii.gz``
-
-
-Step 3 - Refine with NCC-based registration
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Using parameters defined in ``params_ncc.json`` and a manifest file
-(``manifest_mri_warped.csv``), build the final ex vivo intensity template:
+MRI-stage transforms act on images already initialized in segmentation-template
+space. Preserve both stages when resampling a native measurement:
 
 .. code-block:: bash
 
-   bash greedy_build_template.sh \
-     -p params_ncc.json \
-     -i manifest_mri_warped.csv \
-     -t mri_initial_template.nii.gz \
-     -o template_exvivo_mri_template
+   greedy -d 3 -rf final_mri_template.nii.gz -ri LINEAR \
+     -rm native_thickness.nii.gz thickness_in_template.nii.gz \
+     -r stage2_warp.nii.gz stage2_linear.mat \
+        stage1_warp.nii.gz stage1_affine.mat
 
-NCC (normalized cross-correlation) is used as the similarity metric for the
-intensity-based refinement.
+These are placeholder filenames for the actual per-case transforms.
+``stage2_linear.mat`` means the transform used by the final reslice command:
+for the supplied MRI schedule, the last rigid update is newer than the earlier
+affine matrix. Read the log rather than assuming the affine file is final.
+Include any preceding orientation/reflection transform in the correct chain.
 
+Use continuous interpolation for thickness and discrete label interpolation for
+anatomy. Keep thickness in millimeters; do not apply MRI intensity normalization
+to thickness. A saved forward warp does not establish a validated inverse;
+generate and check an inverse chain separately if needed.
 
-Outputs
--------
+Quality control and analysis
+----------------------------
 
-The final outputs include:
+Review iteration templates and specimen overlays, especially cortical alignment,
+sampling margins and deformation plausibility. Keep manifests, reference grids,
+parameters and complete transform chains. Define the analysis mask, smoothing,
+covariates and multiple-comparison procedure before fitting voxel-based models.
+See :doc:`group_analysis` for the distinction between voxel-based thickness
+analysis and deformation-based morphometry.
 
-* the population-specific ex vivo MRI intensity template;
-* subject-to-template deformation fields;
-* inverse mappings from template to subject space.
-
-These mappings enable:
-
-* voxel-wise morphometric analysis;
-* deformation-based morphometry;
-* template-space statistical modeling.
-
-
-Credits
--------
-
-The template-building framework is based on scripts originally developed by
-Paul A. Yushkevich and adapted for ex vivo MRI analysis in ``purple-mri``.
+Source: `template driver
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/scripts/intensity_template/greedy_build_template.sh>`_
+and `MRI initialization helper
+<https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/scripts/intensity_template/initialize_mri.py>`_.
+The driver derives from `Paul Yushkevich's Greedy template scripts
+<https://github.com/pyushkevich/greedy/tree/master/scripts/template>`_.

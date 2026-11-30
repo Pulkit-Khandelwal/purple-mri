@@ -1,5 +1,10 @@
-Post-hoc topology correction
-==============================
+Buried-sulcus prediction and correction
+=======================================
+
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Remove spurious tissue bridges between opposing sulcal banks before cortical reconstruction. The network uses the coarse tissue segmentation rather than MRI intensities; mesh topology correction occurs later.
 
 The combined ``exvivo_dl`` workflow performs topology preparation, prediction,
 and application automatically. This is the recommended path.
@@ -27,3 +32,9 @@ The subsequent contrast-specific tissue merge incorporates detailed structures
 and, for FLASH/T2*, Task278 refinement. Reconstruction uses
 ``dl/12_surface_labels``, derived from that final tissue merge; see
 :doc:`segmentation` and :doc:`outputs`.
+
+This voxel-based correction precedes mesh-based topology correction. Bridges
+between sulcal banks can displace the pial boundary and bias cortical thickness.
+Inspect the removal mask and the remaining cortical ribbon on MRI.
+
+Source: `container workflow <https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/docker/docker_files/commands_nnunet_inference.sh>`_ and :doc:`source_navigation`.

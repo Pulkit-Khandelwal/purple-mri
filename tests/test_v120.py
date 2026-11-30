@@ -36,7 +36,7 @@ class V120Tests(unittest.TestCase):
         return root
 
     def test_new_default_and_flash_model(self):
-        self.assertEqual(DEFAULT_IMAGE, "pulks/docker_purple_mri:v1.2.0")
+        self.assertEqual(DEFAULT_IMAGE, "pulks/docker_purple_mri:v1.2.1")
         self.assertEqual(MODELS["exvivo_flash_gm_wm"][0], 278)
 
     def test_all_contrasts_and_hemispheres_full_pipeline(self):
@@ -123,7 +123,7 @@ class V120Tests(unittest.TestCase):
             validate_run(a)
 
     def test_resume_requires_existing_cli_record(self):
-        with self.assertRaisesRegex(ValueError, "existing v1.2.0 CLI run"):
+        with self.assertRaisesRegex(ValueError, "existing v1.2.x CLI run"):
             validate_run(self.args(extra=("--resume",)))
 
     def test_resume_individual_and_preflight_rejected(self):

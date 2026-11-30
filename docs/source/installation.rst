@@ -1,6 +1,11 @@
 Installation
 ==============
 
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Choose a local container route or a remote ITK-SNAP service. The Python package launches Docker; it does not install the scientific environment on the host.
+
 The Python package is a small launcher. The Docker image supplies nnU-Net,
 trained weights, FreeSurfer, Convert3D, and the custom pial tools. Installing the
 package does not download the image. A Singularity SIF is a separate distribution
@@ -54,13 +59,13 @@ container workflow has not been validated; use a suitable Linux host.
 Install the release
 ---------------------
 
-Version 1.2.0 is available on `PyPI <https://pypi.org/project/purple-mri/1.2.0/>`_:
+Version 1.2.1 is available on `PyPI <https://pypi.org/project/purple-mri/1.2.1/>`_:
 
 .. code-block:: bash
 
    python3 -m venv ~/venvs/purple-mri
    source ~/venvs/purple-mri/bin/activate
-   python -m pip install 'purple-mri==1.2.0'
+   python -m pip install 'purple-mri==1.2.1'
    purple-mri --version
    purple-mri --help
 
@@ -72,7 +77,7 @@ For an offline installation, use the matching wheel from the release bundle:
 .. code-block:: bash
 
    python -m pip install --no-index --no-deps --upgrade \
-     ./dist/purple_mri-1.2.0-py3-none-any.whl
+     ./dist/purple_mri-1.2.1-py3-none-any.whl
 
 Get the container
 -------------------
@@ -83,7 +88,7 @@ Get the container
    purple-mri doctor
    purple-mri models
 
-The default tag is ``pulks/docker_purple_mri:v1.2.0``. ``pull`` explicitly
+The default tag is ``pulks/docker_purple_mri:v1.2.1``. ``pull`` explicitly
 refreshes that tag. ``doctor`` checks Docker access and local image metadata;
 it does not run inference or check GPU access, checkpoints, or scientific quality.
 ``models`` lists expected selections, not the checkpoint inventory.
@@ -96,7 +101,7 @@ Obtain a license from `FreeSurfer registration
 Upgrade or remove
 -------------------
 
-Upgrade with ``python -m pip install --upgrade 'purple-mri==1.2.0'``. Use ``python -m pip uninstall purple-mri`` to remove the launcher.
+Upgrade with ``python -m pip install --upgrade 'purple-mri==1.2.1'``. Use ``python -m pip uninstall purple-mri`` to remove the launcher.
 Neither action deletes Docker images or MRI outputs. Use a new output directory
 for each run; upgrading does not modify a job that is already running.
 

@@ -11,7 +11,7 @@ Python environment with pip, or create a Conda environment if Conda is available
 
    conda create -n purple-cli python=3.12 pip
    conda activate purple-cli
-   python -m pip install 'purple-mri==1.2.0'
+   python -m pip install 'purple-mri==1.2.1'
    purple-mri --version
 
 No root access is needed for this Conda route. If ``purple-mri`` is not found,
@@ -51,7 +51,7 @@ Input or output rejected
 --------------------------
 
 Check :doc:`inputs`. MRI filenames must end in ``_0000.nii.gz``. Use the
-complete v1.2.0 DL root for surface-only processing. Start with a new output
+complete v1.2.1 DL root for surface-only processing. Start with a new output
 directory or use ``--resume`` for the same pipeline run with matching inputs,
 image and settings. Preserve partial outputs and reports when investigating.
 
@@ -84,7 +84,7 @@ Missing surface license or assets
 
 Supply a nonempty FreeSurfer license using ``--license`` in the CLI, or a
 read-only bind and ``FS_LICENSE`` for direct Docker or SIF execution. The license path inside the
-container differs from the host path. The published adult image already supplies
+container differs from the host path. The published image already supplies
 FreeSurfer, c3d, fsaverage, atlases, and the custom pial executable. Check the image
 identity and mounts if those assets are missing; follow the maintainer build guide
 only when rebuilding an image.

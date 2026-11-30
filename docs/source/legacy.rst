@@ -5,7 +5,7 @@ The historical seven-argument invocation is retained:
 
 .. code-block:: bash
 
-   python -m pip install 'purple-mri[legacy]==1.2.0'
+   python -m pip install 'purple-mri[legacy]==1.2.1'
    python -m purple_mri \
      /path/to/freesurfer /path/to/output /path/to/mri /path/to/segmentation \
      /path/to/atlases 20 /path/to/autodet.gw.stats.binary.dat
@@ -13,7 +13,7 @@ The historical seven-argument invocation is retained:
 The explicit form is ``purple-mri legacy-surface`` followed by those same seven
 arguments. The seventh argument is a GM/WM statistics file, not a hemisphere.
 This path is RH-only and uses the older native surface scripts. Prefer the
-current Docker workflow in :doc:`quickstart` or :doc:`docker` for new adult analyses.
+current Docker workflow in :doc:`quickstart` or :doc:`docker` for new analyses.
 
 The optional dependencies support the native Python helpers. They do not install
 FreeSurfer, Convert3D, atlas assets, the statistics file, or fsaverage. Those
@@ -38,9 +38,9 @@ seventh argument is a statistics file. Do not interchange these interfaces.
 Direct source execution requires the host tools, atlas resources, and templates
 appropriate to that script. The custom pial build and setup are described in the
 `standalone pial guide <https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/docker/pial_surface_binary_docker_singularity.md>`_.
-The adult Docker image includes these resources and calls its bundled surface
+The Docker image includes these resources and calls its bundled surface
 scripts directly; container users should not repeat the standalone setup.
 
 Infant, registration, template, and group-analysis scripts are separate research
 workflows. See their respective source and documentation rather than passing
-their names to the adult ``purple-mri run`` command.
+their names to the ``purple-mri run`` command.

@@ -1,15 +1,32 @@
 Surface reconstruction and atlas merging
 ==========================================
 
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Construct native-space white and pial surfaces from the segmentation-derived pseudo-MRI, register the cortical sphere to atlas space and map cortical parcels back to the specimen.
+
 The surface stage uses ``dl/12_surface_labels/SUBJECT.nii.gz``, derived from the
-final detailed tissue merge. Supply the complete v1.2.0 DL root, matching MRI,
+final detailed tissue merge. Supply the complete v1.2.1 DL root, matching MRI,
 actual ``lh`` or ``rh`` hemisphere and a FreeSurfer license. See :doc:`quickstart`
 for combined and surface-only commands.
 
 The pipeline creates white/pial surfaces, spherical registration, cortical
-annotations, metrics and regional statistics. Brainnetome correction uses valid
-same-side labels inside the selected cortex before atlas projection. It supports
-either anatomical hemisphere.
+annotations, metrics and regional statistics for the selected anatomical hemisphere.
+The reconstruction map is encoded with the corresponding left- or right-hemisphere
+FreeSurfer anatomical IDs. Pseudo-MRI intensity values remain the same for both sides.
+
+.. figure:: _static/figure1a/surfaces.svg
+   :width: 90%
+   :alt: Segmentation-derived pseudo-MRI, white surface and pial surface.
+
+   Cortical surface placement from Figure 1a.
+
+.. figure:: _static/figure1a/spherical.svg
+   :width: 80%
+   :alt: Native inflated cortex and curvature-based spherical registration.
+
+   Curvature-based correspondence transfers atlas annotations to the specimen.
 
 Seven final atlas merges
 --------------------------
@@ -77,3 +94,12 @@ Working ASEG conventions and final merged-label conventions also differ.
 
 Review white/pial boundaries, cortical coverage, atlas boundaries, hemisphere
 identity and label tables with the original MRI. See :doc:`qc`.
+
+.. figure:: _static/figure1a/atlases.svg
+   :width: 90%
+   :alt: Native cortical parcellations from Figure 1a.
+
+   Surface atlas examples include DK; the seven final merged outputs are the
+   seven atlases listed above. DK is also a FreeSurfer working projection.
+
+Source: `surface preparation <https://github.com/Pulkit-Khandelwal/purple-mri/blob/main/docker/docker_files/surface/prepare_segm_files.sh>`_ and :doc:`source_navigation`.

@@ -1,7 +1,7 @@
 Maintainer documentation and releases
 =======================================
 
-Python 1.2.0 is published on PyPI. Container artifacts and documentation are
+Python 1.2.1 is published on PyPI. Container artifacts and documentation are
 maintained as separate releases.
 Documentation corrections on ``main`` do not replace those distributions, change
 the installed package, rebuild the container, or move the release tag.
@@ -81,13 +81,13 @@ validation. Publish the exact artifact intended for distribution, download it
 to a new directory, and compare it before updating download instructions.
 
 Shared documentation media
-----------------------------
+--------------------------
 
-The README and homepage use the PNGs in ``docs/source/_static/examples``. Keep
-one asset per figure, reference it relatively from each page, and preserve a
-full-resolution link. ``figure_manifest.json`` records source hashes and crop
-boxes; ``scripts/docs/prepare_landing_figures.py`` reproduces the figures.
-Scientific image pixels remain unchanged; labels are added outside the crops.
+The README and homepage use ``docs/source/_static/figure1a/figure_1a.svg``.
+Standalone components in the same directory retain the original vector text
+and arrows and embedded scientific image pixels. Remove connectors to excluded
+panels when selecting a component. Preserve the ITK-SNAP screenshots in their
+section and inspect the rendered pages at reading size and with browser zoom.
 
 Future Python releases
 ------------------------

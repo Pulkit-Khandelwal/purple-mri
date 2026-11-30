@@ -1,6 +1,11 @@
 Quick start
 =============
 
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Run segmentation, cortical reconstruction and atlas merging for one contrast and anatomical hemisphere. Complete examples below also show how to reuse completed stages.
+
 Use one contrast and one anatomical hemisphere per batch. Place single-channel
 NIfTIs named ``SUBJECT_0000.nii.gz`` in the input directory. Keep input, output
 and reused-result directories separate. Complete :doc:`installation` first.
@@ -41,7 +46,7 @@ map to ``dl/12_surface_labels``. ``exvivo_all`` is an alias for DL only.
 Surfaces from completed DL results
 ------------------------------------
 
-Supply the complete DL root from a v1.2.0 run:
+Supply the complete DL root from a v1.2.1 run:
 
 .. code-block:: bash
 
@@ -73,6 +78,9 @@ surface/projection provenance and hashes before reusing them.
 
 Individual model predictions
 ------------------------------
+
+A task number identifies an nnU-Net model and its input/output conventions,
+not a subject or processing job. See :doc:`segmentation` for the model sequence.
 
 .. code-block:: bash
 

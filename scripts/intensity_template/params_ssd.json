@@ -5,7 +5,7 @@
       "moving": false
     },
     "options": {
-      "rigid": "-n 100x100x40x0 -m SSD-moments",
+      "rigid": "-n 100x100x40x0 -m SSD -moments",
       "affine": "-n 100x100x40x0 -m SSD -moments",
       "deformable": "-n 200x100x50x10 -m SSD -s 1.2mm 0.1mm",
       "averaging": "-U 1 -N 0 .98 0 1"

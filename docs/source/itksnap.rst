@@ -1,7 +1,12 @@
 Use ITK-SNAP with the remote DSS service
 ==========================================
 
-Submit a prepared adult ex vivo hemisphere MRI through ITK-SNAP and download
+.. admonition:: What this step does
+   :class: purple-purpose
+
+   Submit a prepared hemisphere MRI to a compatible remote provider and download the resulting segmentations and surfaces without installing the local processing environment.
+
+Submit a prepared ex vivo hemisphere MRI through ITK-SNAP and download
 purple-mri results as attachments. Processing runs on the provider's computer.
 Your submitting computer needs ITK-SNAP with DSS support, an internet connection,
 and access to the service; it does not need the purple-mri Python package,
@@ -21,7 +26,7 @@ your original MRI for QC.
 1. Prepare and open the MRI
 -----------------------------
 
-Use a preprocessed adult ex vivo MRI of one hemisphere. Check anatomical side,
+Use a preprocessed ex vivo MRI of one hemisphere. Check anatomical side,
 orientation, voxel spacing, coverage, contrast, and obvious tissue or acquisition
 problems before submission. This example uses a compressed NIfTI (``.nii.gz``).
 Open it as the main image in ITK-SNAP and inspect all three orthogonal planes.
@@ -136,7 +141,7 @@ identifies the corrected and final merged results.
 
 Together, the three parcellation ZIP files contain eight cortical atlas volumes
 and ``wmparc``. See :doc:`parcellation` for atlas meanings and hemisphere
-conventions. This illustrated provider delivers converted NIfTIs. The v1.2.0 local pipeline
+conventions. This illustrated provider delivers converted NIfTIs. The v1.2.1 local pipeline
 also writes seven final native-grid atlas merges under ``atlases/SUBJECT/mri``.
 
 Before treating delivery as complete, check the ticket's final status, look for
@@ -219,7 +224,7 @@ Service versions and documentation scope
 
 The service descriptor version, provider software, Docker image tag, Python
 package version, and ITK-SNAP application version are separate identifiers.
-Docker/PyPI ``1.2.0`` does not rename the registered DSS service or enable LH
+Docker/PyPI ``1.2.1`` does not rename the registered DSS service or enable LH
 submission in the RH-only registration. Follow the form and provider instructions
 for the service actually available to your account.
 

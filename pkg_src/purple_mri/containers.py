@@ -1,4 +1,4 @@
-"""Validate host paths and construct the v1.2.0 Docker argv without a shell."""
+"""Validate host paths and construct the v1.2.x Docker argv without a shell."""
 from pathlib import Path
 import re
 
@@ -38,7 +38,7 @@ def validate_run(args, locked=False):
     if stage == "exvivo_flash_gm_wm" and effective_contrast(args) not in ("flash", "t2star"):
         raise ValueError("Task278 requires --contrast flash or t2star.")
     if args.segmentation:
-        raise ValueError("v1.2.0 uses --dl-dir pointing to the complete DL root containing "
+        raise ValueError("v1.2.x uses --dl-dir pointing to the complete DL root containing "
                          "11_final_merged and 12_surface_labels; replace --segmentation.")
     if args.resume and (individual or args.preflight_only):
         raise ValueError("--resume applies to processing runs of pipeline stages.")
@@ -59,7 +59,7 @@ def validate_run(args, locked=False):
         require_file(f, source)
     if args.resume:
         if not (output / "purple_run.json").is_file():
-            raise ValueError("--resume requires an existing v1.2.0 CLI run with purple_run.json.")
+            raise ValueError("--resume requires an existing v1.2.x CLI run with purple_run.json.")
     elif output.exists() and (not output.is_dir() or any(
             p.name != ".purple_cli.lock" or not locked for p in output.iterdir())):
         raise ValueError("Output must be new or empty; use --resume only for a matching CLI run.")
@@ -79,7 +79,7 @@ def validate_run(args, locked=False):
     if args.dl_dir and stage not in ("exvivo_surface", "exvivo_atlas_merge", "exvivo_merge"):
         raise ValueError("--dl-dir is for standalone surface/atlas/merge stages; DL inference writes OUTPUT/dl.")
     if atlas and not args.surface_dir:
-        raise ValueError("Atlas-only processing requires --surface-dir with existing v1.2.0 projections.")
+        raise ValueError("Atlas-only processing requires --surface-dir with existing v1.2.x projections.")
     if args.surface_dir and not atlas:
         raise ValueError("--surface-dir is only for exvivo_atlas_merge.")
     mounted = [source, output]
