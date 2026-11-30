@@ -14,3 +14,8 @@
 .rst-content .purple-purpose { background: #fff; border: 1px solid #d5c8e2; border-radius: 8px; box-shadow: none; }
 .rst-content .purple-purpose .admonition-title { background: #f4eff9; color: #4c2b77; }
 .rst-content figure img, .rst-content .figure img { max-width: 100%; height: auto; background: white; }
+
+/* Full-width Figure 1a and responsive introductory video. */
+.rst-content img.purple-overview { display: block; width: 100% !important; max-width: 100%; height: auto; margin-left: 0; margin-right: 0; }
+.purple-video { position: relative; width: 100%; height: 0; padding-bottom: 56.25%; margin: 1.25rem 0; background: #fff; }
+.purple-video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }

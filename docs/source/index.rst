@@ -1,15 +1,15 @@
 purple-mri
 ==========
 
-**Penn Utilities for Registration and ParcelLation of postmortem MRI**
+**Penn Utilities for Registration and ParcelLation of Ex vivo MRI**
 
-open source toolkit for reconstruction, segmentation, parcellation, registration and groupwise analysis for high resolution postmortem imaging
+Open source toolkit for reconstruction, segmentation, parcellation, registration and groupwise analysis for high resolution postmortem imaging
 
 .. figure:: _static/figure1a/figure_1a.svg
    :width: 100%
    :target: _static/figure1a/figure_1a.svg
    :alt: Segmentation, cortical reconstruction, parcellation, paired registration and groupwise analysis.
-   :class: purple-example
+   :class: purple-example purple-overview
 
    From postmortem MRI to anatomical measurements and group analysis.
    Select the figure to open the full-resolution artwork.
@@ -64,7 +64,20 @@ explain each processing step, its inputs and outputs, and the corresponding
 source files. :doc:`source_navigation` identifies the active container code and
 the separate research and historical workflows.
 
-`Watch the introductory video <https://youtu.be/DBdzbIAJBw4>`_.
+Introductory video
+------------------
+
+.. raw:: html
+
+   <div class="purple-video">
+     <iframe src="https://www.youtube-nocookie.com/embed/DBdzbIAJBw4"
+             title="purple-mri introductory video"
+             loading="lazy"
+             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+             allowfullscreen></iframe>
+   </div>
+
+`Watch the introductory video on YouTube <https://youtu.be/DBdzbIAJBw4>`_.
 
 .. toctree::
    :maxdepth: 1
