@@ -1,6 +1,6 @@
 # purple-mri
 
-**Penn Utilities for Registration and ParcelLation of postmortem MRI**
+**Penn Utilities for Registration and ParcelLation of Ex vivo MRI**
 
 open source toolkit for reconstruction, segmentation, parcellation, registration and groupwise analysis for high resolution postmortem imaging
 
