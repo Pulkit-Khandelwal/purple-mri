@@ -1,0 +1,49 @@
+################################################
+# ITK-SnAP Label Description File
+# Purple MRI exvivo_all - final merged segmentation
+# Palette: Reference-inspired MTL, 2026-10-06
+# MTL colors sampled from the supplied paper screenshot. HATA, amygdala,
+# tissues and subcortical structures use complementary colors.
+# Single EC / BA35 / BA36 labels each have one color; PrS is not added.
+# IDX R G B A VIS MSH "LABEL"
+# RGB: 0..255; A: 0..1; VIS/MSH: 0 or 1.
+# Background is transparent; all foreground labels are visible and opaque.
+# Label values are unchanged. For use with 11_final_merged/*.nii.gz.
+# Names: Task269 MTL dictionary; Purple 10-label dictionary;
+# Task273 deep-gray dictionary, remapped by merge_exvivo.py.
+# Original Task269 35/36 are displayed as BA35/BA36; S as Subiculum.
+# Anatomical abbreviations PP/EC/PaS/RSC/HATA/TE/TF/TH are retained.
+# For MRI overlays adjust the global segmentation opacity in ITK-SNAP.
+################################################
+    0    0    0    0  0.00  0  0  "Background"
+    1  228   95  111  1.00  1  1  "Amygdala - lateral"
+    2  231  172   72  1.00  1  1  "Amygdala - basolateral"
+    3  170   93  133  1.00  1  1  "Amygdala - basomedial"
+    4  241  171  135  1.00  1  1  "Amygdala - cortical"
+    5  143   63   97  1.00  1  1  "Amygdala - centralmedial"
+    6    0  153  152  1.00  1  1  "Hippocampus - SRLM"
+    7    0  187  252  1.00  1  1  "MTL - BA35"
+    8  255  121  200  1.00  1  1  "MTL - BA36"
+    9    0  151  199  1.00  1  1  "MTL - PP"
+   10  255  101   76  1.00  1  1  "Hippocampus - CA1"
+   11  198    8   19  1.00  1  1  "Hippocampus - CA2"
+   12  128   10   16  1.00  1  1  "Hippocampus - CA3"
+   13  106  170  169  1.00  1  1  "Hippocampus - DG"
+   14  184   98  251  1.00  1  1  "MTL - EC"
+   15  218  139   54  1.00  1  1  "Hippocampus - HATA"
+   16  255  204  157  1.00  1  1  "MTL - PaS"
+   17  153  193  110  1.00  1  1  "MTL - RSC"
+   18  255  226   62  1.00  1  1  "Hippocampus - Subiculum"
+   19  193  244  178  1.00  1  1  "MTL - TE"
+   20   12  194   67  1.00  1  1  "MTL - TF"
+   21   14   80   21  1.00  1  1  "MTL - TH"
+  101  226  201  182  1.00  1  1  "Cortical gray matter"
+  106  235  215   68  1.00  1  1  "White matter hyperintensities"
+  107  222  223  227  1.00  1  1  "White matter"
+  108   75   96  120  1.00  1  1  "Ventricle"
+  109  136  152  156  1.00  1  1  "Corpus callosum"
+  201  138  114  214  1.00  1  1  "Thalamus"
+  202  212   92  154  1.00  1  1  "Caudate"
+  203  234  135   73  1.00  1  1  "Putamen"
+  204   90  172  195  1.00  1  1  "Pallidum"
+  207  145  173   98  1.00  1  1  "Accumbens"
